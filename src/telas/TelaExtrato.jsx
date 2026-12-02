@@ -216,9 +216,9 @@ export function TelaExtrato() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-              <Chip label="Todos" layoutId="extrato-tipo-pill" selected={tipo === 'all'} onPress={() => setTipo('all')}/>
-              <Chip label="Receitas" layoutId="extrato-tipo-pill" selected={tipo === 'income'} onPress={() => setTipo('income')} color={p.income}/>
-              <Chip label="Despesas" layoutId="extrato-tipo-pill" selected={tipo === 'expense'} onPress={() => setTipo('expense')} color={p.expense}/>
+              <Chip label="Todos" selected={tipo === 'all'} onPress={() => setTipo('all')}/>
+              <Chip label="Receitas" selected={tipo === 'income'} onPress={() => setTipo('income')} color={p.income}/>
+              <Chip label="Despesas" selected={tipo === 'expense'} onPress={() => setTipo('expense')} color={p.expense}/>
             </div>
 
             {temFiltroAtivo && (<Button label="Limpar filtros" kind="secondary" onPress={limparFiltros}/>)}
@@ -278,7 +278,7 @@ export function TelaExtrato() {
                 {secao.items.map((lancamento, indice) => {
                     const sinal = lancamento.type === 'income' ? '+' : '-';
                     const ehUltimo = indice === secao.items.length - 1;
-                    return (<m.button key={lancamento.id} type="button" transition={APPLE_SPRING} whileTap={{ scale: 0.985 }} className="finanze-interactive-row finanze-contain" aria-label={`${lancamento.description}, ${lancamento.type === 'income' ? 'receita' : 'despesa'} de ${formatBRL(lancamento.amountCents)}, ${catalogo.categoryName(lancamento.categoryId)}, ${lancamento.account}. Abrir opções`} onClick={() => setItemSelecionado(lancamento)} style={{
+                    return (<button key={lancamento.id} type="button" className="finanze-interactive-row finanze-contain" aria-label={`${lancamento.description}, ${lancamento.type === 'income' ? 'receita' : 'despesa'} de ${formatBRL(lancamento.amountCents)}, ${catalogo.categoryName(lancamento.categoryId)}, ${lancamento.account}. Abrir opções`} onClick={() => setItemSelecionado(lancamento)} style={{
                             minHeight: 64,
                             display: 'flex',
                             flexDirection: 'row',
@@ -322,7 +322,7 @@ export function TelaExtrato() {
                         {sinal}
                         {formatBRL(lancamento.amountCents)}
                       </Txt>
-                    </m.button>);
+                    </button>);
                 })}
               </Card>))}
           </div>)}

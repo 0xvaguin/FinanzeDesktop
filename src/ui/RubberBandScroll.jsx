@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { animate, useMotionValue, useReducedMotion } from 'motion/react';
-import { APPLE_MOMENTUM, rubberband } from './motion';
+import { APPLE_MOMENTUM, deveInterceptarOverscrollRoda, rubberband } from './motion';
 
 const CONSTANTE_RESISTENCIA = 0.38;
 const OVERSHOOT_MAXIMO = 48;
@@ -25,19 +25,35 @@ function temAncestralRolavelNoEixo(alvo, limite, deltaY) {
 function alvoInterativoDeEntrada(alvo) {
     if (!(alvo instanceof Element))
         return false;
-    return Boolean(alvo.closest('input, textarea, select, [contenteditable="true"], [role="slider"]'));
+    return Boolean(alvo.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [role="dialog"]'));
 }
 
 /**
- * Container de rolagem com efeito elástico (rubber-banding) no topo e no fundo.
- * Zero re-render: o deslocamento vive em um MotionValue e é escrito direto no DOM.
- * Em repouso (y = 0) não há transform nem camada promovida (`will-change: auto`).
+ * Container de rolagem com efeito elástico (rubber-banding) apenas para wheel no desktop.
+ * Em mobile (`disabled`) ou dispositivos touch, deixa a rolagem e física nativas do navegador intactas.
  */
-export function RubberBandScroll({ children, style, className, maxOvershoot = OVERSHOOT_MAXIMO }) {
+export function RubberBandScroll({ children, style, className, maxOvershoot = OVERSHOOT_MAXIMO, disabled = false, scrollKey }) {
     const containerRef = useRef(null);
     const conteudoRef = useRef(null);
     const y = useMotionValue(0);
     const prefereReduzido = useReducedMotion();
+
+    useEffect(() => {
+        if (scrollKey === undefined)
+            return;
+        if (disabled) {
+            if (typeof window !== 'undefined')
+                window.scrollTo(0, 0);
+            return;
+        }
+        if (containerRef.current)
+            containerRef.current.scrollTop = 0;
+        y.set(0);
+        if (conteudoRef.current) {
+            conteudoRef.current.style.transform = 'none';
+            conteudoRef.current.style.willChange = 'auto';
+        }
+    }, [scrollKey, disabled, y]);
 
     useEffect(() => {
         const elemento = containerRef.current;
@@ -45,11 +61,16 @@ export function RubberBandScroll({ children, style, className, maxOvershoot = OV
         if (!elemento || !conteudo)
             return;
 
+        if (disabled) {
+            y.set(0);
+            conteudo.style.transform = 'none';
+            conteudo.style.willChange = 'auto';
+            return;
+        }
+
         let overshootBruto = 0;
         let timerRetorno = null;
         let animacaoAtiva = null;
-        let toqueAtivo = false;
-        let ultimoToqueY = 0;
 
         const aplicarEstilo = (valor) => {
             if (valor === 0) {
@@ -62,9 +83,6 @@ export function RubberBandScroll({ children, style, className, maxOvershoot = OV
             }
         };
         const cancelarAssinatura = y.on('change', aplicarEstilo);
-
-        const noTopo = () => elemento.scrollTop <= 0;
-        const noFundo = () => elemento.scrollTop + elemento.clientHeight >= elemento.scrollHeight - 1;
 
         const cancelarRetorno = () => {
             if (timerRetorno !== null) {
@@ -101,15 +119,20 @@ export function RubberBandScroll({ children, style, className, maxOvershoot = OV
         };
 
         const aoRolar = (evento) => {
-            if (prefereReduzido)
-                return;
             const emOverscroll = y.get() !== 0 || overshootBruto !== 0;
-            const naBorda = (noTopo() && evento.deltaY < 0) || (noFundo() && evento.deltaY > 0);
-            // Scroll normal: sai antes de qualquer trabalho (custo zero).
-            if (!emOverscroll && !naBorda)
+            if (!deveInterceptarOverscrollRoda({
+                disabled,
+                prefereReduzido,
+                scrollTop: elemento.scrollTop,
+                clientHeight: elemento.clientHeight,
+                scrollHeight: elemento.scrollHeight,
+                deltaX: evento.deltaX,
+                deltaY: evento.deltaY,
+                emOverscroll,
+                ctrlKey: evento.ctrlKey,
+            })) {
                 return;
-            if (evento.ctrlKey || Math.abs(evento.deltaY) < Math.abs(evento.deltaX))
-                return;
+            }
             if (alvoInterativoDeEntrada(evento.target))
                 return;
             if (!emOverscroll && temAncestralRolavelNoEixo(evento.target, elemento, evento.deltaY))
@@ -127,57 +150,33 @@ export function RubberBandScroll({ children, style, className, maxOvershoot = OV
             timerRetorno = setTimeout(iniciarRetorno, IDLE_RETORNO_MS);
         };
 
-        const aoIniciarToque = (evento) => {
-            if (prefereReduzido || evento.touches.length !== 1)
-                return;
-            if (alvoInterativoDeEntrada(evento.target))
-                return;
-            toqueAtivo = true;
-            ultimoToqueY = evento.touches[0].clientY;
-            cancelarRetorno();
-        };
-
-        const aoMoverToque = (evento) => {
-            if (!toqueAtivo || prefereReduzido || evento.touches.length !== 1)
-                return;
-            const atualY = evento.touches[0].clientY;
-            const delta = atualY - ultimoToqueY;
-            ultimoToqueY = atualY;
-            const emOverscroll = y.get() !== 0;
-            if (!emOverscroll && !((noTopo() && delta > 0) || (noFundo() && delta < 0)))
-                return;
-            if (!emOverscroll && temAncestralRolavelNoEixo(evento.target, elemento, -delta))
-                return;
-            if (evento.cancelable)
-                evento.preventDefault();
-            aplicarOvershoot(delta);
-        };
-
-        const aoFinalizarToque = () => {
-            if (!toqueAtivo)
-                return;
-            toqueAtivo = false;
-            iniciarRetorno();
-        };
-
-        // wheel/touchmove precisam de preventDefault no overscroll; os demais são passivos.
+        // Apenas wheel no desktop: toque usa rolagem e overscroll nativos sem preventDefault.
         elemento.addEventListener('wheel', aoRolar, { passive: false });
-        elemento.addEventListener('touchstart', aoIniciarToque, { passive: true });
-        elemento.addEventListener('touchmove', aoMoverToque, { passive: false });
-        elemento.addEventListener('touchend', aoFinalizarToque, { passive: true });
-        elemento.addEventListener('touchcancel', aoFinalizarToque, { passive: true });
 
         return () => {
             cancelarRetorno();
             cancelarAssinatura();
             aplicarEstilo(0);
             elemento.removeEventListener('wheel', aoRolar);
-            elemento.removeEventListener('touchstart', aoIniciarToque);
-            elemento.removeEventListener('touchmove', aoMoverToque);
-            elemento.removeEventListener('touchend', aoFinalizarToque);
-            elemento.removeEventListener('touchcancel', aoFinalizarToque);
         };
-    }, [maxOvershoot, prefereReduzido, y]);
+    }, [disabled, maxOvershoot, prefereReduzido, y]);
+
+    if (disabled) {
+        return (
+            <div
+                ref={containerRef}
+                className={className}
+                style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    ...style,
+                }}
+            >
+                {children}
+            </div>
+        );
+    }
 
     return (
         <div

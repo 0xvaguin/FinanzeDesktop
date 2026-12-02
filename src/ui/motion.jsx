@@ -43,6 +43,29 @@ export function rubberband(overshoot, dimension, constant = 0.55) {
     return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
 }
 
+/** Decide se um evento `wheel` deve acionar rubber-band; nunca intercepta containers sem rolagem. */
+export function deveInterceptarOverscrollRoda({
+    disabled = false,
+    prefereReduzido = false,
+    scrollTop = 0,
+    clientHeight = 0,
+    scrollHeight = 0,
+    deltaX = 0,
+    deltaY = 0,
+    emOverscroll = false,
+    ctrlKey = false,
+}) {
+    if (disabled || prefereReduzido || ctrlKey)
+        return false;
+    if (scrollHeight <= clientHeight + 1)
+        return false;
+    if (Math.abs(deltaY) < Math.abs(deltaX) || deltaY === 0)
+        return false;
+    const noTopo = scrollTop <= 0;
+    const noFundo = scrollTop + clientHeight >= scrollHeight - 1;
+    return emOverscroll || (noTopo && deltaY < 0) || (noFundo && deltaY > 0);
+}
+
 /** Ativa preview visual de skeletons em desenvolvimento via `?skeleton=1` (sem atraso artificial em produção). */
 export function isSkeletonPreview() {
     if (!import.meta.env.DEV || typeof window === 'undefined')

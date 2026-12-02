@@ -34,8 +34,8 @@ export function TelaInvestimentos() {
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Chip label="Carteira" layoutId="investimentos-subaba-pill" selected={naCarteira} onPress={() => setSubAba('portfolio')}/>
-          <Chip label="Metas" layoutId="investimentos-subaba-pill" selected={!naCarteira} onPress={() => setSubAba('goals')}/>
+          <Chip label="Carteira" selected={naCarteira} onPress={() => setSubAba('portfolio')}/>
+          <Chip label="Metas" selected={!naCarteira} onPress={() => setSubAba('goals')}/>
         </div>
       </div>
       {naCarteira ? <PortfolioTab /> : <GoalsTab />}

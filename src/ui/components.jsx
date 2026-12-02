@@ -153,7 +153,7 @@ export function Button({ label, onPress, kind = 'primary', disabled, loading = f
     const corFundo = kind === 'primary' ? p.accent : kind === 'danger' ? p.danger : p.surface2;
     const corTexto = kind === 'secondary' ? p.text : kind === 'danger' ? '#FFFFFF' : p.onAccent;
     const inativo = disabled || loading;
-    return (<m.button type="button" aria-label={label} aria-busy={loading || undefined} disabled={inativo} onClick={onPress} whileTap={inativo ? undefined : { scale: 0.97 }} whileHover={inativo ? undefined : { scale: 1.01 }} transition={APPLE_SNAPPY} style={{
+    return (<button type="button" aria-label={label} aria-busy={loading || undefined} disabled={inativo} onClick={onPress} className="finanze-pressable" style={{
             minHeight: MIN_TOUCH,
             borderRadius: radius.md,
             backgroundColor: corFundo,
@@ -173,18 +173,18 @@ export function Button({ label, onPress, kind = 'primary', disabled, loading = f
         }}>
       {loading ? <Spinner size="sm" color={corTexto} label={label}/> : null}
       <span>{label}</span>
-    </m.button>);
+    </button>);
 }
-export function Chip({ label, selected, onPress, color, layoutId, }) {
+export function Chip({ label, selected, onPress, color, }) {
     const { p } = useTheme();
     const corAtiva = color ?? p.accent;
-    return (<m.button type="button" aria-label={label} aria-pressed={!!selected} onClick={onPress} whileTap={{ scale: 0.97 }} transition={APPLE_SNAPPY} style={{
+    return (<button type="button" aria-label={label} aria-pressed={!!selected} onClick={onPress} className="finanze-pressable" style={{
             position: 'relative',
             minHeight: MIN_TOUCH,
             padding: `0 ${space.md}px`,
             borderRadius: radius.pill,
             border: `1px solid ${selected ? corAtiva : p.border}`,
-            backgroundColor: layoutId ? 'transparent' : selected ? p.surface2 : 'transparent',
+            backgroundColor: selected ? p.surface2 : 'transparent',
             display: 'inline-flex',
             flexDirection: 'row',
             alignItems: 'center',
@@ -198,25 +198,17 @@ export function Chip({ label, selected, onPress, color, layoutId, }) {
             whiteSpace: 'nowrap',
             flexShrink: 0,
             overflow: 'hidden',
+            transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease',
         }}>
-      {layoutId && selected ? (<m.span layoutId={layoutId} transition={APPLE_SPRING} style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: radius.pill,
-                backgroundColor: p.surface2,
-                zIndex: 0,
-            }}/>) : null}
       {color ? (<span style={{
-                position: 'relative',
-                zIndex: 1,
                 width: 8,
                 height: 8,
                 borderRadius: 4,
                 backgroundColor: color,
                 display: 'inline-block',
             }}/>) : null}
-      <span style={{ position: 'relative', zIndex: 1 }}>{label}</span>
-    </m.button>);
+      <span>{label}</span>
+    </button>);
 }
 export function Pill({ label, tone = 'muted' }) {
     const { p } = useTheme();
@@ -236,8 +228,8 @@ export function Pill({ label, tone = 'muted' }) {
 }
 export function IconButton({ icon, label, onPress, style, className, }) {
     const { p } = useTheme();
-    const classes = className ? `finanze-icon-btn ${className}` : 'finanze-icon-btn';
-    return (<m.button type="button" aria-label={label} title={label} onClick={onPress} className={classes} whileTap={{ scale: 0.93 }} whileHover={{ scale: 1.04 }} transition={APPLE_SNAPPY} style={{
+    const classes = className ? `finanze-icon-btn finanze-pressable ${className}` : 'finanze-icon-btn finanze-pressable';
+    return (<button type="button" aria-label={label} title={label} onClick={onPress} className={classes} style={{
             width: MIN_TOUCH,
             height: MIN_TOUCH,
             borderRadius: radius.md,
@@ -250,14 +242,14 @@ export function IconButton({ icon, label, onPress, style, className, }) {
             ...style,
         }}>
       <Icone nome={icon} tamanho={22} cor={p.text}/>
-    </m.button>);
+    </button>);
 }
 export function Fab({ onPress, label = 'Novo lançamento', }) {
     const { p } = useTheme();
-    return (<m.button type="button" aria-label={label} title={label} onClick={onPress} className="finanze-fab" whileTap={{ scale: 0.93 }} whileHover={{ scale: 1.05 }} transition={APPLE_SNAPPY} style={{
+    return (<button type="button" aria-label={label} title={label} onClick={onPress} className="finanze-fab finanze-pressable" style={{
             position: 'fixed',
             right: 24,
-            bottom: 84,
+            bottom: 'calc(76px + env(safe-area-inset-bottom, 0px))',
             width: 56,
             height: 56,
             borderRadius: 28,
@@ -271,7 +263,7 @@ export function Fab({ onPress, label = 'Novo lançamento', }) {
             zIndex: 100,
         }}>
       <Icone nome="add" tamanho={28} cor={p.onAccent}/>
-    </m.button>);
+    </button>);
 }
 export function MonthSwitcher({ month, onChange, }) {
     const rotulo = formatMonthLabel(month);

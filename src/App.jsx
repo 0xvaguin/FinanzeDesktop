@@ -241,8 +241,9 @@ function CascaAplicativo() {
     const tituloCabecalho = abaAtiva === 'inicio' && primeiroNome ? `Olá, ${primeiroNome}` : tituloAbaAtual;
 
     return (<div style={{
-            minHeight: '100vh',
-            height: modoDesktop ? '100vh' : undefined,
+            minHeight: '100dvh',
+            height: modoDesktop ? '100dvh' : undefined,
+            overflowX: modoDesktop ? undefined : 'clip',
             display: 'flex',
             flexDirection: modoDesktop ? 'row' : 'column',
             backgroundColor: p.bg,
@@ -315,7 +316,7 @@ function CascaAplicativo() {
             {ABAS_PRINCIPAIS.map((aba) => {
                 const selecionada = abaAtiva === aba.id && !telaAberta;
                 const corItem = selecionada ? p.accent : p.muted;
-                return (<m.button key={aba.id} type="button" aria-label={aba.titulo} title={aba.titulo} aria-current={selecionada ? 'page' : undefined} className="finanze-nav-btn" onClick={() => selecionarAba(aba.id)} whileTap={{ scale: 0.97 }} transition={APPLE_SNAPPY} style={{
+                return (<button key={aba.id} type="button" aria-label={aba.titulo} title={aba.titulo} aria-current={selecionada ? 'page' : undefined} className="finanze-nav-btn" onClick={() => selecionarAba(aba.id)} style={{
                         position: 'relative',
                         minHeight: MIN_TOUCH,
                         width: '100%',
@@ -346,7 +347,7 @@ function CascaAplicativo() {
                     <Icone nome={aba.icone} tamanho={20} cor={corItem}/>
                   </span>
                   {!sidebarRecolhida && <span style={{ position: 'relative', zIndex: 1, whiteSpace: 'nowrap' }}>{aba.titulo}</span>}
-                </m.button>);
+                </button>);
             })}
 
             <div style={{
@@ -602,7 +603,7 @@ function CascaAplicativo() {
           </div>
         </header>
 
-        <RubberBandScroll>
+        <RubberBandScroll disabled={!modoDesktop} scrollKey={abaAtiva}>
           <div style={{
               width: '100%',
               maxWidth: 1280,
@@ -614,12 +615,12 @@ function CascaAplicativo() {
           }}>
             {loadingInitial || forcarSkeleton ? (<div style={{ padding: space.lg, flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {abaAtiva === 'extrato' ? <ExtratoSkeleton /> : abaAtiva === 'investimentos' ? <InvestimentosSkeleton /> : <DashboardSkeleton />}
-              </div>) : (<m.div key={abaAtiva} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={APPLE_SNAPPY} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              </div>) : (<div key={abaAtiva} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {abaAtiva === 'inicio' && <TelaInicio />}
                 {abaAtiva === 'extrato' && <TelaExtrato />}
                 {abaAtiva === 'investimentos' && <TelaInvestimentos />}
                 {abaAtiva === 'configuracoes' && <TelaConfiguracoes />}
-              </m.div>)}
+              </div>)}
           </div>
         </RubberBandScroll>
       </main>
@@ -631,6 +632,7 @@ function CascaAplicativo() {
                 right: 0,
                 bottom: 0,
                 minHeight: 58,
+                paddingBottom: 'env(safe-area-inset-bottom, 0px)',
                 backgroundColor: p.surface,
                 borderTop: `1px solid ${p.border}`,
                 display: 'flex',
@@ -640,9 +642,9 @@ function CascaAplicativo() {
                 zIndex: 200,
             }}>
           {ABAS_PRINCIPAIS.map((aba) => {
-                const selecionada = abaAtiva === aba.id;
+                const selecionada = abaAtiva === aba.id && !telaAberta;
                 const cor = selecionada ? p.accent : p.muted;
-                return (<m.button key={aba.id} type="button" onClick={() => selecionarAba(aba.id)} whileTap={{ scale: 0.95 }} transition={APPLE_SNAPPY} style={{
+                return (<button key={aba.id} type="button" aria-current={selecionada ? 'page' : undefined} onClick={() => selecionarAba(aba.id)} className="finanze-pressable" style={{
                         position: 'relative',
                         flex: 1,
                         minHeight: 56,
@@ -659,7 +661,7 @@ function CascaAplicativo() {
                         fontSize: 12,
                         fontWeight: selecionada ? 600 : 400,
                     }}>
-                {selecionada && (<m.span layoutId="mobile-nav-pill" transition={APPLE_SPRING} style={{
+                {selecionada && (<span aria-hidden="true" style={{
                             position: 'absolute',
                             top: 4,
                             width: 36,
@@ -669,13 +671,13 @@ function CascaAplicativo() {
                         }}/>)}
                 <Icone nome={aba.icone} tamanho={22} cor={cor}/>
                 <span>{aba.titulo}</span>
-              </m.button>);
+              </button>);
             })}
         </nav>)}
 
       {/* Modal / Tela Secundaria (Lancamento, Ativo, Meta, Orcamento, Categorias, Simulador) */}
       <AnimatePresence>
-        {telaAberta && (<m.div role="dialog" aria-modal="true" onClick={() => modoDesktop && fecharTela()} variants={VARIANTES_BACKDROP} initial="initial" animate="animate" exit="exit" transition={APPLE_SNAPPY} style={{
+        {telaAberta && (<m.div role="dialog" aria-modal="true" onClick={() => modoDesktop && fecharTela()} variants={VARIANTES_BACKDROP} initial="initial" animate="animate" exit="exit" transition={modoDesktop ? APPLE_SNAPPY : { duration: 0.14 }} style={{
                   position: 'fixed',
                   inset: 0,
                   backgroundColor: modoDesktop ? 'var(--finanze-scrim)' : p.bg,
@@ -684,15 +686,16 @@ function CascaAplicativo() {
                   justifyContent: 'center',
                   padding: modoDesktop ? space.xl : 0,
                   zIndex: 900,
-                  overflowY: 'auto',
+                  overflowY: modoDesktop ? 'auto' : 'hidden',
               }}>
-            <m.div onClick={(e) => e.stopPropagation()} variants={VARIANTES_MODAL} initial="initial" animate="animate" exit="exit" transition={APPLE_SPRING} style={{
+            <m.div onClick={(e) => e.stopPropagation()} variants={modoDesktop ? VARIANTES_MODAL : VARIANTES_BACKDROP} initial="initial" animate="animate" exit="exit" transition={modoDesktop ? APPLE_SPRING : { duration: 0.14 }} style={{
                   backgroundColor: p.bg,
                   borderRadius: modoDesktop ? radius.lg : 0,
                   border: modoDesktop ? `1px solid ${p.border}` : 'none',
                   width: '100%',
                   maxWidth: modoDesktop ? 620 : '100%',
-                  maxHeight: modoDesktop ? '90vh' : '100vh',
+                  height: modoDesktop ? undefined : '100dvh',
+                  maxHeight: modoDesktop ? '90vh' : '100dvh',
                   display: 'flex',
                   flexDirection: 'column',
                   overflow: 'hidden',

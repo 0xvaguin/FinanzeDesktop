@@ -11,7 +11,7 @@ import { useAuth } from '../state/AuthProvider';
 import { ChangePinModal } from '../ui/auth/ChangePinModal';
 import { Avatar, Button, Field, Icone, MoneyInput, Screen, SwitchToggle, Txt } from '../ui/components';
 import { useRepoData } from '../ui/hooks';
-import { APPLE_SNAPPY, APPLE_SPRING, VARIANTES_BACKDROP } from '../ui/motion';
+import { APPLE_SNAPPY, VARIANTES_BACKDROP } from '../ui/motion';
 import { radius, space } from '../ui/theme';
 import { useTheme } from '../ui/ThemeProvider';
 
@@ -112,12 +112,10 @@ function SettingsRow({ title, subtitle, leftExtra, right, onPress, disabled = fa
 
   if (onPress) {
     return (
-      <m.button
+      <button
         type="button"
         onClick={onPress}
         disabled={disabled}
-        whileTap={disabled ? undefined : { scale: 0.985 }}
-        transition={APPLE_SNAPPY}
         className="finanze-interactive-row"
         style={{
           ...baseStyle,
@@ -126,7 +124,7 @@ function SettingsRow({ title, subtitle, leftExtra, right, onPress, disabled = fa
         }}
       >
         {content}
-      </m.button>
+      </button>
     );
   }
 
@@ -190,14 +188,12 @@ function FocusedModal({ open, onClose, maxWidth = 440, ariaLabel, children }) {
 function CompactActionButton({ label, onPress, disabled = false, danger = false, ariaLabel }) {
   const { p } = useTheme();
   return (
-    <m.button
+    <button
       type="button"
       aria-label={ariaLabel ?? label}
       onClick={onPress}
       disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.97 }}
-      transition={APPLE_SNAPPY}
-      className="finanze-nav-btn"
+      className="finanze-nav-btn finanze-pressable"
       style={{
         height: 32,
         padding: `0 ${space.md}px`,
@@ -217,7 +213,7 @@ function CompactActionButton({ label, onPress, disabled = false, danger = false,
       }}
     >
       {label}
-    </m.button>
+    </button>
   );
 }
 
@@ -611,25 +607,23 @@ export function TelaConfiguracoes() {
                 {OPCOES_TEMA.map((opcao) => {
                   const selecionado = settings.theme === opcao.value;
                   return (
-                    <m.button
+                    <button
                       key={opcao.value}
                       type="button"
                       role="radio"
                       aria-checked={selecionado}
+                      className="finanze-pressable"
                       onClick={() => {
                         updateSettings({ ...settings, theme: opcao.value }).catch(() =>
                           setAviso('Não foi possível salvar o tema.'),
                         );
                       }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={APPLE_SNAPPY}
                       style={{
-                        position: 'relative',
                         height: 28,
                         padding: `0 ${space.sm + 2}px`,
                         borderRadius: 7,
-                        border: 'none',
-                        backgroundColor: 'transparent',
+                        border: selecionado ? `1px solid ${p.border}` : '1px solid transparent',
+                        backgroundColor: selecionado ? p.surface : 'transparent',
                         color: selecionado ? p.text : p.muted,
                         fontSize: 12,
                         fontWeight: selecionado ? 600 : 500,
@@ -638,24 +632,11 @@ export function TelaConfiguracoes() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
                       }}
                     >
-                      {selecionado && (
-                        <m.span
-                          layoutId="config-tema-pill"
-                          transition={APPLE_SPRING}
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            borderRadius: 7,
-                            backgroundColor: p.surface,
-                            border: `1px solid ${p.border}`,
-                            zIndex: 0,
-                          }}
-                        />
-                      )}
-                      <span style={{ position: 'relative', zIndex: 1 }}>{opcao.label}</span>
-                    </m.button>
+                      {opcao.label}
+                    </button>
                   );
                 })}
               </div>

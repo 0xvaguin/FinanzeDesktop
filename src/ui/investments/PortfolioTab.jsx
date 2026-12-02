@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { m } from 'motion/react';
-import { APPLE_SPRING, isSkeletonPreview } from '../motion';
+import { isSkeletonPreview } from '../motion';
 import { PortfolioSkeleton } from '../ScreenSkeletons';
 import { INVESTMENT_TYPE_LABELS } from '../../domain/types';
 import { formatDateBR } from '../../domain/dates';
@@ -87,7 +86,7 @@ export function PortfolioTab() {
         const ganho = investmentGainCents(ativo);
         const corGanho = ganho < 0 ? p.expense : ganho > 0 ? p.income : p.muted;
         const temQuantidade = ativo.quantityScaled != null && ativo.averagePriceCents != null;
-        return (<m.button key={ativo.id} type="button" transition={APPLE_SPRING} whileTap={{ scale: 0.985 }} className="finanze-interactive-row finanze-contain" aria-label={`${ativo.name}, ${INVESTMENT_TYPE_LABELS[ativo.type]}, valor ${ativo.quoteStatus === 'available' ? 'atualizado por cotação da B3' : 'informado manualmente'} ${formatBRL(ativo.marketValueCents)} em ${formatDateBR(ativo.marketValueUpdatedAt)}. Abrir`} onClick={() => abrirTela('investment', { id: ativo.id })} style={{
+        return (<button key={ativo.id} type="button" className="finanze-interactive-row finanze-contain" aria-label={`${ativo.name}, ${INVESTMENT_TYPE_LABELS[ativo.type]}, valor ${ativo.quoteStatus === 'available' ? 'atualizado por cotação da B3' : 'informado manualmente'} ${formatBRL(ativo.marketValueCents)} em ${formatDateBR(ativo.marketValueUpdatedAt)}. Abrir`} onClick={() => abrirTela('investment', { id: ativo.id })} style={{
                 minHeight: MIN_TOUCH + 20,
                 padding: space.lg,
                 display: 'flex',
@@ -144,7 +143,7 @@ export function PortfolioTab() {
             Aplicado: {formatBRL(ativo.investedAmountCents)}
           </Txt>
         </div>
-      </m.button>);
+      </button>);
     };
 
     return (<>

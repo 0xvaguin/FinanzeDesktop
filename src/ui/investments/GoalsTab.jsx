@@ -1,6 +1,5 @@
 import React from 'react';
-import { m } from 'motion/react';
-import { APPLE_SPRING, isSkeletonPreview } from '../motion';
+import { isSkeletonPreview } from '../motion';
 import { GoalsSkeleton } from '../ScreenSkeletons';
 import { goalProgress, savedCentsFor } from '../../domain/goals';
 import { formatDateBR } from '../../domain/dates';
@@ -29,7 +28,7 @@ export function GoalsTab() {
         const corProgresso = progresso.isComplete ? p.income : p.accent;
         return (<div key={meta.id}>
         <Card style={{ padding: 0, opacity: meta.isArchived ? 0.65 : 1, height: '100%' }}>
-        <m.button type="button" whileTap={{ scale: 0.985 }} transition={APPLE_SPRING} className="finanze-interactive-row" aria-label={`${meta.name}, guardado ${formatBRL(guardado)} de ${formatBRL(meta.targetCents)}, ${progresso.percent} por cento${progresso.isComplete ? ', meta atingida' : ''}`} onClick={() => abrirTela('goal', { id: meta.id })} style={{
+        <button type="button" className="finanze-interactive-row" aria-label={`${meta.name}, guardado ${formatBRL(guardado)} de ${formatBRL(meta.targetCents)}, ${progresso.percent} por cento${progresso.isComplete ? ', meta atingida' : ''}`} onClick={() => abrirTela('goal', { id: meta.id })} style={{
                 padding: space.lg,
                 borderRadius: radius.lg,
                 display: 'flex',
@@ -74,7 +73,7 @@ export function GoalsTab() {
               {progresso.isComplete ? 'Meta concluída' : `Faltam ${formatBRL(faltante)}`}
             </Txt>
           </div>
-        </m.button>
+        </button>
       </Card>
       </div>);
     };
