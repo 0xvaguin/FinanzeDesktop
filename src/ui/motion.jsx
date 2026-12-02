@@ -11,12 +11,6 @@ export const APPLE_SNAPPY = {
     bounce: 0,
 };
 
-export const APPLE_MOMENTUM = {
-    type: 'spring',
-    visualDuration: 0.42,
-    bounce: 0.18,
-};
-
 export const VARIANTES_BACKDROP = {
     initial: { opacity: 0 },
     animate: { opacity: 1 },
@@ -36,34 +30,24 @@ export const VARIANTES_POPOVER = {
     exit: { opacity: 0, scale: 0.96, y: -4 },
 };
 
-/** Fórmula assintótica de resistência elástica estilo Apple/iOS. */
-export function rubberband(overshoot, dimension, constant = 0.55) {
-    if (dimension <= 0 || overshoot === 0)
-        return 0;
-    return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+/** Impede o Lenis de interceptar rolagem dentro de diálogos ou áreas marcadas manualmente. */
+export function deveIgnorarLenis(node) {
+    return Boolean(node?.closest?.('[role="dialog"], [data-lenis-prevent]'));
 }
 
-/** Decide se um evento `wheel` deve acionar rubber-band; nunca intercepta containers sem rolagem. */
-export function deveInterceptarOverscrollRoda({
-    disabled = false,
-    prefereReduzido = false,
-    scrollTop = 0,
-    clientHeight = 0,
-    scrollHeight = 0,
-    deltaX = 0,
-    deltaY = 0,
-    emOverscroll = false,
-    ctrlKey = false,
-}) {
-    if (disabled || prefereReduzido || ctrlKey)
-        return false;
-    if (scrollHeight <= clientHeight + 1)
-        return false;
-    if (Math.abs(deltaY) < Math.abs(deltaX) || deltaY === 0)
-        return false;
-    const noTopo = scrollTop <= 0;
-    const noFundo = scrollTop + clientHeight >= scrollHeight - 1;
-    return emOverscroll || (noTopo && deltaY < 0) || (noFundo && deltaY > 0);
+/** Configuração padrão do Lenis: suave no wheel do desktop, toque sempre nativo. */
+export function criarOpcoesLenis(wrapper, content) {
+    return {
+        wrapper,
+        content,
+        eventsTarget: wrapper,
+        autoRaf: true,
+        smoothWheel: true,
+        syncTouch: false,
+        allowNestedScroll: true,
+        lerp: 0.12,
+        prevent: deveIgnorarLenis,
+    };
 }
 
 /** Ativa preview visual de skeletons em desenvolvimento via `?skeleton=1` (sem atraso artificial em produção). */

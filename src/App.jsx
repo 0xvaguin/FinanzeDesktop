@@ -15,7 +15,7 @@ import { useRepoData } from './ui/hooks';
 import { MIN_TOUCH, radius, space } from './ui/theme';
 import { APPLE_SNAPPY, APPLE_SPRING, VARIANTES_BACKDROP, VARIANTES_MODAL, VARIANTES_POPOVER, isSkeletonPreview } from './ui/motion';
 import { CommandPalette } from './ui/CommandPalette';
-import { RubberBandScroll } from './ui/RubberBandScroll';
+import { SmoothScroll } from './ui/SmoothScroll';
 import { DashboardSkeleton, ExtratoSkeleton, InvestimentosSkeleton } from './ui/ScreenSkeletons';
 import { TelaInicio } from './telas/TelaInicio';
 import { TelaExtrato } from './telas/TelaExtrato';
@@ -603,7 +603,7 @@ function CascaAplicativo() {
           </div>
         </header>
 
-        <RubberBandScroll disabled={!modoDesktop} scrollKey={abaAtiva}>
+        <SmoothScroll disabled={!modoDesktop} scrollKey={abaAtiva}>
           <div style={{
               width: '100%',
               maxWidth: 1280,
@@ -622,7 +622,7 @@ function CascaAplicativo() {
                 {abaAtiva === 'configuracoes' && <TelaConfiguracoes />}
               </div>)}
           </div>
-        </RubberBandScroll>
+        </SmoothScroll>
       </main>
 
       {/* Barra de Abas Inferior (Mobile) */}

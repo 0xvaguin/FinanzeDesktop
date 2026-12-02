@@ -1,96 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { deveInterceptarOverscrollRoda, rubberband } from '../src/ui/motion';
+import { criarOpcoesLenis, deveIgnorarLenis } from '../src/ui/motion';
 
-describe('deveInterceptarOverscrollRoda', () => {
-    it('nunca intercepta quando desativado (mobile)', () => {
-        expect(deveInterceptarOverscrollRoda({
-            disabled: true,
-            scrollTop: 0,
-            clientHeight: 800,
-            scrollHeight: 1600,
-            deltaY: -40,
-        })).toBe(false);
+describe('Lenis SmoothScroll', () => {
+    it('mantém toque nativo e habilita smoothWheel com autoRaf e scroll aninhado', () => {
+        const wrapper = { id: 'wrapper' };
+        const content = { id: 'content' };
+        const opcoes = criarOpcoesLenis(wrapper, content);
+
+        expect(opcoes.wrapper).toBe(wrapper);
+        expect(opcoes.content).toBe(content);
+        expect(opcoes.eventsTarget).toBe(wrapper);
+        expect(opcoes.autoRaf).toBe(true);
+        expect(opcoes.smoothWheel).toBe(true);
+        expect(opcoes.syncTouch).toBe(false);
+        expect(opcoes.allowNestedScroll).toBe(true);
+        expect(opcoes.prevent).toBe(deveIgnorarLenis);
     });
 
-    it('nunca intercepta containers sem rolagem (scrollHeight <= clientHeight)', () => {
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 0,
-            clientHeight: 1200,
-            scrollHeight: 1200,
-            deltaY: 50,
-        })).toBe(false);
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 0,
-            clientHeight: 1200,
-            scrollHeight: 1200,
-            deltaY: -50,
-        })).toBe(false);
-    });
+    it('ignora rolagem dentro de diálogos e elementos com data-lenis-prevent', () => {
+        const dentroDialog = { closest: (sel) => (sel.includes('[role="dialog"]') ? {} : null) };
+        const normal = { closest: () => null };
 
-    it('permite rolagem normal no meio da página e rolagem horizontal', () => {
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 200,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: 40,
-        })).toBe(false);
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 0,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaX: 60,
-            deltaY: -20,
-        })).toBe(false);
-    });
-
-    it('intercepta apenas nas bordas na direção de overscroll no desktop', () => {
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 0,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: -30,
-        })).toBe(true);
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 0,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: 30,
-        })).toBe(false);
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 800,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: 30,
-        })).toBe(true);
-        expect(deveInterceptarOverscrollRoda({
-            scrollTop: 800,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: -30,
-        })).toBe(false);
-    });
-
-    it('respeita preferência de movimento reduzido e zoom com ctrl', () => {
-        expect(deveInterceptarOverscrollRoda({
-            prefereReduzido: true,
-            scrollTop: 0,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: -30,
-        })).toBe(false);
-        expect(deveInterceptarOverscrollRoda({
-            ctrlKey: true,
-            scrollTop: 0,
-            clientHeight: 600,
-            scrollHeight: 1400,
-            deltaY: -30,
-        })).toBe(false);
-    });
-
-    it('calcula rubberband assintoticamente sem NaN', () => {
-        expect(rubberband(0, 600)).toBe(0);
-        expect(rubberband(100, 0)).toBe(0);
-        expect(rubberband(100, 600)).toBeGreaterThan(0);
-        expect(rubberband(100, 600)).toBeLessThan(100);
+        expect(deveIgnorarLenis(dentroDialog)).toBe(true);
+        expect(deveIgnorarLenis(normal)).toBe(false);
+        expect(deveIgnorarLenis(null)).toBe(false);
     });
 });
