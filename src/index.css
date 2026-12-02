@@ -1,0 +1,217 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #0B0F14;
+  color: #E8EEF4;
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes finanze-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes finanze-shimmer {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.finanze-skeleton {
+  position: relative;
+  overflow: hidden;
+  contain: paint layout;
+  background-color: var(--finanze-skeleton-base, rgba(143, 160, 179, 0.11));
+}
+
+.finanze-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--finanze-skeleton-highlight, rgba(232, 238, 244, 0.08)) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: finanze-shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@media (min-width: 820px) {
+  .finanze-fab {
+    display: none !important;
+  }
+}
+
+.finanze-kpi-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .finanze-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .finanze-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.finanze-two-col {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 960px) {
+  .finanze-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.finanze-three-col {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .finanze-three-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .finanze-three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.finanze-list-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 960px) {
+  .finanze-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.finanze-kpi-grid > *,
+.finanze-two-col > *,
+.finanze-three-col > *,
+.finanze-list-grid > * {
+  min-width: 0;
+}
+
+.finanze-interactive-row,
+.finanze-icon-btn,
+.finanze-nav-btn {
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.finanze-icon-btn {
+  background-color: transparent;
+}
+
+.finanze-icon-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.finanze-interactive-row:hover,
+.finanze-nav-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 0 0 9999px color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.finanze-interactive-row:focus-visible,
+.finanze-icon-btn:focus-visible,
+.finanze-nav-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 2px;
+}
+
+.finanze-chart:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.finanze-chart:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Blur apenas em chrome flutuante pontual (header, sidebar, toast, popover). */
+.finanze-glass {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Isola repaints de linhas/cards fechados (sem popover filho transbordando). */
+.finanze-contain {
+  contain: layout style;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .finanze-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--finanze-surface-solid, #131A22) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finanze-skeleton::after {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(143, 160, 179, 0.25);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(143, 160, 179, 0.45);
+}
