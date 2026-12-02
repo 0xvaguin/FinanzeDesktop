@@ -1,0 +1,29 @@
+name: Keepalive Supabase + Render
+
+on:
+  schedule:
+    # Roda a cada 3 dias às 12:00 UTC (09:00 horário de Brasília)
+    - cron: '0 12 */3 * *'
+  workflow_dispatch: # Permite testar manualmente na aba Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acordar API no Render e registrar atividade no Supabase
+        env:
+          HEALTH_URL: ${{ secrets.FINANZE_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "Erro: secret FINANZE_HEALTH_URL não configurada."
+            exit 1
+          fi
+
+          # Timeout de 90s + retries para absorver o cold start do plano grátis do Render
+          curl --fail --show-error --silent \
+            --max-time 90 \
+            --retry 2 \
+            --retry-delay 15 \
+            --retry-all-errors \
+            "$HEALTH_URL"
+          echo ""
